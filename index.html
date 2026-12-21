@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>基礎控除の計算</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #222222;
+      --sub: #666666;
+      --accent: #0a7bbd;
+      --line: #d5dbe1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16191d;
+        --card: #22262b;
+        --text: #eeeeee;
+        --sub: #aaaaaa;
+        --accent: #4fb3ea;
+        --line: #3a4048;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: sans-serif;
+      line-height: 1.6;
+    }
+    .card {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px;
+      background-color: var(--card);
+      border-radius: 12px;
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-size: 1.3rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.3rem;
+      text-align: right;
+      color: var(--text);
+      background-color: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .result {
+      margin-top: 24px;
+      padding: 16px;
+      text-align: center;
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+    }
+    .result-label {
+      color: var(--sub);
+    }
+    #kojo {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--accent);
+    }
+    .message {
+      min-height: 1.6em;
+      margin-top: 8px;
+      color: var(--sub);
+      font-size: 0.9rem;
+    }
+    .back {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+    }
+    .back a {
+      color: var(--accent);
+    }
+    .note {
+      margin-top: 24px;
+      color: var(--sub);
+      font-size: 0.8rem;
+    }
+    .menu a {
+      display: block;
+      margin-bottom: 12px;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+      color: #ffffff;
+      background-color: var(--accent);
+      border-radius: 8px;
+    }
+    .menu span {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: normal;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>就労収入の基礎控除の計算</h1>
+    <div class="menu">
+      <a href="type1.html">1人<span>就労している人が1人のとき</span></a>
+      <a href="type2.html">2人目まで<span>1人目と2人目の控除額と合計</span></a>
+    </div>
+    <p class="note">
+      程度の決定用の基礎控除を計算します。<br>
+      ※ 公式のツールではありません。結果は必ず保護手帳で確かめてください。<br>
+      ※ 入力した金額はどこにも保存・送信されません。
+    </p>
+  </div>
+</body>
+</html>

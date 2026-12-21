@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>基礎控除の計算（2人目まで）</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #222222;
+      --sub: #666666;
+      --accent: #0a7bbd;
+      --line: #d5dbe1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16191d;
+        --card: #22262b;
+        --text: #eeeeee;
+        --sub: #aaaaaa;
+        --accent: #4fb3ea;
+        --line: #3a4048;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: sans-serif;
+      line-height: 1.6;
+    }
+    .card {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px;
+      background-color: var(--card);
+      border-radius: 12px;
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-size: 1.3rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.3rem;
+      text-align: right;
+      color: var(--text);
+      background-color: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .person {
+      margin-bottom: 20px;
+    }
+    .sub-result {
+      margin-top: 8px;
+      text-align: right;
+      font-size: 1.1rem;
+    }
+    .sub-result span {
+      font-weight: bold;
+      color: var(--accent);
+    }
+    .message {
+      text-align: right;
+    }
+    .result {
+      margin-top: 24px;
+      padding: 16px;
+      text-align: center;
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+    }
+    .result-label {
+      color: var(--sub);
+    }
+    #kojo {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--accent);
+    }
+    .message {
+      min-height: 1.6em;
+      margin-top: 8px;
+      color: var(--sub);
+      font-size: 0.9rem;
+    }
+    .back {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+    }
+    .back a {
+      color: var(--accent);
+    }
+    .note {
+      margin-top: 24px;
+      color: var(--sub);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="back"><a href="index.html">← もどる</a></p>
+    <h1>就労収入の基礎控除（2人目まで）</h1>
+
+    <div class="person">
+      <label for="shunyu1">1人目の就労収入（月額・円）</label>
+      <input type="text" id="shunyu1" inputmode="numeric" placeholder="例：250000" autocomplete="off">
+      <div class="sub-result">控除額 <span id="kojo1">―</span></div>
+      <div class="message" id="message1"></div>
+    </div>
+
+    <div class="person">
+      <label for="shunyu2">2人目の就労収入（月額・円）</label>
+      <input type="text" id="shunyu2" inputmode="numeric" placeholder="例：80000" autocomplete="off">
+      <div class="sub-result">控除額 <span id="kojo2">―</span></div>
+      <div class="message" id="message2"></div>
+    </div>
+
+    <div class="result">
+      <div class="result-label">基礎控除額の合計</div>
+      <div id="kojo">―</div>
+    </div>
+
+    <p class="note">
+      程度の決定用の基礎控除を、1人目の欄と2人目以降の欄で計算して合計します。<br>
+      どちらを1人目にするかは、保護手帳の取り扱いに従って入力してください。<br>
+      ※ 公式のツールではありません。結果は必ず保護手帳で確かめてください。<br>
+      ※ 入力した金額はどこにも保存・送信されません。
+    </p>
+  </div>
+
+  <script>
+    // 基礎控除（程度の決定用）。Python の kojo.py の kiso_kojo と同じ計算
+    // hitorime が true なら1人目の欄、false なら2人目以降の欄
+    function kisoKojo(shunyu, hitorime) {
+      if (hitorime) {
+        if (shunyu < 15200) {
+          return shunyu;                              // 15,199円までは全額控除
+        }
+        if (shunyu < 19000) {
+          return 15200;
+        }
+        const n = Math.floor((shunyu - 19000) / 4000); // 19,000円から4,000円ごとの区切り
+        return 15600 + 400 * n;
+      } else {
+        if (shunyu <= 15000) {
+          return shunyu;                              // 15,000円までは全額控除
+        }
+        if (shunyu < 43000) {
+          return 15000;
+        }
+        const n = Math.floor((shunyu - 43000) / 4000); // 43,000円から4,000円ごとの区切り
+        return 15300 + 340 * n;
+      }
+    }
+
+    // 「250,000」や全角の「２５００００」も数字として読む
+    function toNumber(text) {
+      const half = text.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+      const digits = half.replace(/[,，円\s]/g, '');
+      if (digits === '') {
+        return null;
+      }
+      if (!/^\d+$/.test(digits)) {
+        return NaN;
+      }
+      return Number(digits);
+    }
+
+    // 1人分の欄を計算して表示し、控除額を返す（空欄・入力ミスは null）
+    function updatePerson(no, hitorime) {
+      const input = document.querySelector(`#shunyu${no}`);
+      const kojo = document.querySelector(`#kojo${no}`);
+      const message = document.querySelector(`#message${no}`);
+      const shunyu = toNumber(input.value);
+      if (shunyu === null) {
+        kojo.textContent = '―';
+        message.textContent = '';
+        return null;
+      }
+      if (Number.isNaN(shunyu)) {
+        kojo.textContent = '―';
+        message.textContent = '数字だけで入力してください';
+        return null;
+      }
+      const gaku = kisoKojo(shunyu, hitorime);
+      kojo.textContent = `${gaku.toLocaleString()} 円`;
+      message.textContent = '';
+      return gaku;
+    }
+
+    const total = document.querySelector('#kojo');
+
+    function updateAll() {
+      const gaku1 = updatePerson(1, true);
+      const gaku2 = updatePerson(2, false);
+      if (gaku1 === null && gaku2 === null) {
+        total.textContent = '―';
+      } else {
+        total.textContent = `${((gaku1 ?? 0) + (gaku2 ?? 0)).toLocaleString()} 円`;
+      }
+    }
+
+    document.querySelector('#shunyu1').addEventListener('input', updateAll);
+    document.querySelector('#shunyu2').addEventListener('input', updateAll);
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>基礎控除の計算（1人）</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #222222;
+      --sub: #666666;
+      --accent: #0a7bbd;
+      --line: #d5dbe1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16191d;
+        --card: #22262b;
+        --text: #eeeeee;
+        --sub: #aaaaaa;
+        --accent: #4fb3ea;
+        --line: #3a4048;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: sans-serif;
+      line-height: 1.6;
+    }
+    .card {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px;
+      background-color: var(--card);
+      border-radius: 12px;
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-size: 1.3rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.3rem;
+      text-align: right;
+      color: var(--text);
+      background-color: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .result {
+      margin-top: 24px;
+      padding: 16px;
+      text-align: center;
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+    }
+    .result-label {
+      color: var(--sub);
+    }
+    #kojo {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--accent);
+    }
+    .message {
+      min-height: 1.6em;
+      margin-top: 8px;
+      color: var(--sub);
+      font-size: 0.9rem;
+    }
+    .back {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+    }
+    .back a {
+      color: var(--accent);
+    }
+    .note {
+      margin-top: 24px;
+      color: var(--sub);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="back"><a href="index.html">← もどる</a></p>
+    <h1>就労収入の基礎控除（1人）</h1>
+
+    <label for="shunyu">就労収入（月額・円）</label>
+    <input type="text" id="shunyu" inputmode="numeric" placeholder="例：250000" autocomplete="off">
+
+    <div class="result">
+      <div class="result-label">基礎控除額</div>
+      <div id="kojo">―</div>
+    </div>
+    <div class="message" id="message"></div>
+
+    <p class="note">
+      程度の決定用の基礎控除（1人目の欄）を計算します。<br>
+      ※ 公式のツールではありません。結果は必ず保護手帳で確かめてください。<br>
+      ※ 入力した金額はどこにも保存・送信されません。
+    </p>
+  </div>
+
+  <script>
+    // 基礎控除（程度の決定用・1人目）。Python の kojo.py の kiso_kojo と同じ計算
+    function kisoKojo(shunyu) {
+      if (shunyu < 15200) {
+        return shunyu;                              // 15,199円までは全額控除
+      }
+      if (shunyu < 19000) {
+        return 15200;
+      }
+      const n = Math.floor((shunyu - 19000) / 4000); // 19,000円から4,000円ごとの区切り
+      return 15600 + 400 * n;
+    }
+
+    // 「250,000」や全角の「２５００００」も数字として読む
+    function toNumber(text) {
+      const half = text.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+      const digits = half.replace(/[,，円\s]/g, '');
+      if (digits === '') {
+        return null;
+      }
+      if (!/^\d+$/.test(digits)) {
+        return NaN;
+      }
+      return Number(digits);
+    }
+
+    const input = document.querySelector('#shunyu');
+    const kojo = document.querySelector('#kojo');
+    const message = document.querySelector('#message');
+
+    input.addEventListener('input', () => {
+      const shunyu = toNumber(input.value);
+      if (shunyu === null) {
+        kojo.textContent = '―';
+        message.textContent = '';
+      } else if (Number.isNaN(shunyu)) {
+        kojo.textContent = '―';
+        message.textContent = '数字だけで入力してください';
+      } else {
+        kojo.textContent = `${kisoKojo(shunyu).toLocaleString()} 円`;
+        message.textContent = `収入 ${shunyu.toLocaleString()} 円の場合`;
+      }
+    });
+  </script>
+</body>
+</html>
