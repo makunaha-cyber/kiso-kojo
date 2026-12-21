@@ -128,6 +128,32 @@
       return 15600 + 400 * n;
     }
 
+    // 入力欄の数字に3桁ごとのカンマを入れる（カーソルの位置はそのまま）
+    function formatInput(input) {
+      const toHalf = (t) => t.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+      const value = toHalf(input.value);
+      if (!/^[\d,，\s]*$/.test(value)) {
+        return;                                      // 数字以外があるときは、そのまま（エラーを表示）
+      }
+      const caret = input.selectionStart ?? input.value.length;
+      const digitsBefore = toHalf(input.value.slice(0, caret)).replace(/\D/g, '').length;
+      const digits = value.replace(/\D/g, '');
+      const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      if (formatted === input.value) {
+        return;
+      }
+      input.value = formatted;
+      let pos = 0;
+      let count = 0;
+      while (pos < formatted.length && count < digitsBefore) {
+        if (/\d/.test(formatted[pos])) {
+          count++;
+        }
+        pos++;
+      }
+      input.setSelectionRange(pos, pos);
+    }
+
     // 「250,000」や全角の「２５００００」も数字として読む
     function toNumber(text) {
       const half = text.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
@@ -145,7 +171,10 @@
     const kojo = document.querySelector('#kojo');
     const message = document.querySelector('#message');
 
-    input.addEventListener('input', () => {
+    input.addEventListener('input', (event) => {
+      if (!event.isComposing) {
+        formatInput(input);
+      }
       const shunyu = toNumber(input.value);
       if (shunyu === null) {
         kojo.textContent = '―';
@@ -157,6 +186,9 @@
         kojo.textContent = `${kisoKojo(shunyu).toLocaleString()} 円`;
         message.textContent = `収入 ${shunyu.toLocaleString()} 円の場合`;
       }
+    });
+    input.addEventListener('compositionend', () => {
+      formatInput(input);
     });
   </script>
 </body>

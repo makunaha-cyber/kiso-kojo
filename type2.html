@@ -166,6 +166,32 @@
       }
     }
 
+    // 入力欄の数字に3桁ごとのカンマを入れる（カーソルの位置はそのまま）
+    function formatInput(input) {
+      const toHalf = (t) => t.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+      const value = toHalf(input.value);
+      if (!/^[\d,，\s]*$/.test(value)) {
+        return;                                      // 数字以外があるときは、そのまま（エラーを表示）
+      }
+      const caret = input.selectionStart ?? input.value.length;
+      const digitsBefore = toHalf(input.value.slice(0, caret)).replace(/\D/g, '').length;
+      const digits = value.replace(/\D/g, '');
+      const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      if (formatted === input.value) {
+        return;
+      }
+      input.value = formatted;
+      let pos = 0;
+      let count = 0;
+      while (pos < formatted.length && count < digitsBefore) {
+        if (/\d/.test(formatted[pos])) {
+          count++;
+        }
+        pos++;
+      }
+      input.setSelectionRange(pos, pos);
+    }
+
     // 「250,000」や全角の「２５００００」も数字として読む
     function toNumber(text) {
       const half = text.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
@@ -213,8 +239,19 @@
       }
     }
 
-    document.querySelector('#shunyu1').addEventListener('input', updateAll);
-    document.querySelector('#shunyu2').addEventListener('input', updateAll);
+    for (const id of ['#shunyu1', '#shunyu2']) {
+      const input = document.querySelector(id);
+      input.addEventListener('input', (event) => {
+        if (!event.isComposing) {
+          formatInput(input);
+        }
+        updateAll();
+      });
+      input.addEventListener('compositionend', () => {
+        formatInput(input);
+        updateAll();
+      });
+    }
   </script>
 </body>
 </html>
