@@ -1,0 +1,22 @@
+{
+  "name": "基礎控除の計算",
+  "short_name": "基礎控除",
+  "description": "就労収入から基礎控除額を計算する（公式ではありません）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0a7bbd",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

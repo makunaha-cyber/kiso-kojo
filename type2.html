@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a7bbd">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>基礎控除の計算（2人目まで）</title>
   <style>
     :root {
@@ -251,6 +254,12 @@
         formatInput(input);
         updateAll();
       });
+    }
+  </script>
+  <script>
+    // スマホにインストールできるように（PWA）
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
     }
   </script>
 </body>
